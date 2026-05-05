@@ -927,7 +927,7 @@
     saveToLocal();
     const data = collectData();
     const filled = countFilled(data);
-    data.estado = 'Completado';
+    data.estado = 'Completo';
     data.progreso = Math.round((filled / (FIELDS.length - 1)) * 100);
 
     const btn = document.getElementById('btn-submit');
