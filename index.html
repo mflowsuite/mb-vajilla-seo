@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario SEO — MB Vajilla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #020617;
+      --primary:   #0F172A;
+      --secondary: #1E293B;
+      --accent:    #22C55E;
+      --accent-dim:#16A34A;
+      --text:      #F8FAFC;
+      --muted:     #94A3B8;
+      --border:    rgba(148,163,184,.15);
+      --danger:    #EF4444;
+      --r:         12px;
+      --pad:       24px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Fira Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── BACKGROUND GRID ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(34,197,94,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,197,94,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px 120px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateY(0) scale(1); }
+      40%      { transform: translateY(-14px) scale(1.03); }
+      60%      { transform: translateY(-6px) scale(1.01); }
+    }
+    @media (prefers-reduced-motion: reduce) { .logo-b { animation: none !important; } }
+    .logo-b {
+      width: 86px; height: 86px;
+      object-fit: contain;
+      border-radius: var(--r);
+      animation: bounce 3s ease-in-out infinite;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 32px rgba(34,197,94,.2);
+    }
+    .logo-placeholder {
+      width: 86px; height: 86px;
+      border-radius: var(--r);
+      background: var(--secondary);
+      margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 22px; font-weight: 700;
+      color: var(--accent);
+      animation: bounce 3s ease-in-out infinite;
+      box-shadow: 0 8px 32px rgba(34,197,94,.2);
+    }
+    .header h1 {
+      font-family: 'Fira Code', monospace;
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .header h1 span { color: var(--accent); }
+    .header p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap {
+      background: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 8px;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--accent), #16A34A);
+      width: 0%;
+      transition: width 500ms cubic-bezier(.4,0,.2,1);
+      box-shadow: 0 0 12px rgba(34,197,94,.4);
+    }
+
+    /* ── STEP DOTS ── */
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 16px; left: 32px; right: 32px; height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .step-dot {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      position: relative; z-index: 1;
+    }
+    .step-circle {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px; font-weight: 600;
+      color: var(--muted);
+      transition: all 250ms ease;
+    }
+    .step-dot.active .step-circle {
+      border-color: var(--accent);
+      background: rgba(34,197,94,.12);
+      color: var(--accent);
+      box-shadow: 0 0 16px rgba(34,197,94,.3);
+    }
+    .step-dot.done .step-circle {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #000;
+    }
+    .step-label {
+      font-size: 11px; color: var(--muted);
+      text-align: center;
+      max-width: 72px;
+    }
+    .step-dot.active .step-label { color: var(--accent); }
+    .step-dot.done .step-label { color: var(--text); }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: var(--pad);
+      margin-bottom: 24px;
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      background: rgba(34,197,94,.1);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-icon svg { width: 20px; height: 20px; color: var(--accent); }
+    .card-title {
+      font-family: 'Fira Code', monospace;
+      font-size: 15px; font-weight: 600;
+      color: var(--text);
+    }
+    .card-subtitle { font-size: 13px; color: var(--muted); }
+
+    /* ── FORM ELEMENTS ── */
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 13px; font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      letter-spacing: .02em;
+    }
+    label .req { color: var(--accent); margin-left: 2px; }
+    label .hint {
+      font-size: 11px; font-weight: 400;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: 'Fira Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.12);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    select { cursor: pointer; }
+    select option { background: var(--secondary); }
+    textarea { resize: vertical; min-height: 100px; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+
+    /* Radio group */
+    .radio-group {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .radio-opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+    .radio-opt:hover {
+      border-color: rgba(34,197,94,.4);
+      background: rgba(34,197,94,.04);
+    }
+    .radio-opt input[type="radio"] {
+      width: 18px; height: 18px; min-width: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .radio-opt span { font-size: 14px; }
+    .radio-opt.selected {
+      border-color: var(--accent);
+      background: rgba(34,197,94,.08);
+    }
+
+    /* ── STEP PANELS ── */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* ── NAVIGATION ── */
+    .nav-row {
+      display: flex; gap: 12px; justify-content: flex-end;
+      margin-top: 32px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px;
+      border: none; border-radius: 8px;
+      font-family: 'Fira Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-primary:hover {
+      background: #16A34A;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(34,197,94,.3);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--primary);
+      border-color: rgba(148,163,184,.3);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .btn-outline:hover {
+      background: rgba(34,197,94,.08);
+    }
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ── SAVE BUTTON FLOATING ── */
+    .save-fab {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 100;
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 22px;
+      background: var(--primary);
+      border: 1px solid var(--accent);
+      border-radius: 100px;
+      color: var(--accent);
+      font-family: 'Fira Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 24px rgba(0,0,0,.5), 0 0 20px rgba(34,197,94,.15);
+      transition: all 200ms ease;
+    }
+    .save-fab:hover {
+      background: rgba(34,197,94,.12);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,.5), 0 0 28px rgba(34,197,94,.25);
+    }
+    .save-fab:active { transform: translateY(0); }
+    .save-fab svg { width: 18px; height: 18px; }
+
+    /* ── STATUS TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      z-index: 200;
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-size: 14px; font-weight: 500;
+      transition: transform 300ms cubic-bezier(.34,1.56,.64,1), opacity 300ms ease;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { background: rgba(34,197,94,.15); border: 1px solid var(--accent); color: var(--accent); }
+    .toast.error { background: rgba(239,68,68,.12); border: 1px solid var(--danger); color: var(--danger); }
+    .toast.saving { background: rgba(59,130,246,.12); border: 1px solid #3B82F6; color: #3B82F6; }
+
+    /* ── SUCCESS SCREEN ── */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .success-screen.show { display: block; }
+    .success-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(34,197,94,.1);
+      border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .success-icon svg { width: 36px; height: 36px; color: var(--accent); }
+    .success-screen h2 {
+      font-family: 'Fira Code', monospace;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+    .success-screen p { color: var(--muted); max-width: 400px; margin: 0 auto; }
+
+    /* ── SESSION BADGE ── */
+    .session-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .session-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50%      { opacity: .4; }
+    }
+
+    /* ── FOOTER BADGE ── */
+    .footer-badge {
+      text-align: center;
+      margin-top: 80px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .powered-by {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px; color: var(--muted);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      transition: all 200ms ease;
+    }
+    .powered-by:hover { border-color: rgba(148,163,184,.3); color: var(--text); }
+    .powered-by img {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    #mfs-letters span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <img src="LOGO-MBVAJILLA.jpg" class="logo-b" alt="MB Vajilla"
+         onerror="this.style.display='none';document.getElementById('logo-ph').style.display='flex'">
+    <div id="logo-ph" class="logo-placeholder" style="display:none">MB</div>
+    <div class="session-badge">
+      <span class="dot"></span>
+      Sesión: <span id="session-display">...</span>
+    </div>
+    <h1>Cuestionario <span>SEO</span></h1>
+    <p>Completá esta información para que podamos optimizar la presencia de MB Vajilla en Google y los buscadores de IA.</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <!-- STEP DOTS -->
+  <div class="steps">
+    <div class="step-dot active" id="dot-0">
+      <div class="step-circle">1</div>
+      <div class="step-label">Contacto</div>
+    </div>
+    <div class="step-dot" id="dot-1">
+      <div class="step-circle">2</div>
+      <div class="step-label">Material</div>
+    </div>
+    <div class="step-dot" id="dot-2">
+      <div class="step-circle">3</div>
+      <div class="step-label">Comercial</div>
+    </div>
+    <div class="step-dot" id="dot-3">
+      <div class="step-circle">4</div>
+      <div class="step-label">Diferenciación</div>
+    </div>
+  </div>
+
+  <!-- ════════════════ STEP 1: CONTACTO ════════════════ -->
+  <div class="step-panel active" id="step-0">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Datos de contacto</div>
+          <div class="card-subtitle">¿Con quién estamos hablando?</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="nombre_contacto">Nombre completo <span class="req">*</span></label>
+        <input type="text" id="nombre_contacto" placeholder="ej: Martín García"
+               autocomplete="name">
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="nextStep()">
+        Siguiente
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════ STEP 2: MATERIAL ════════════════ -->
+  <div class="step-panel" id="step-1">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 1-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Material y producto</div>
+          <div class="card-subtitle">Datos técnicos de la aleación térmica</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="temperatura_maxima">Temperatura máxima que soporta <span class="hint">del material</span></label>
+          <input type="text" id="temperatura_maxima" placeholder="ej: 180°C">
+        </div>
+        <div class="field">
+          <label for="temperatura_lavado">Temperatura máxima de lavado <span class="hint">en lavavajillas</span></label>
+          <input type="text" id="temperatura_lavado" placeholder="ej: 85°C">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="vida_util">Vida útil en uso gastronómico intensivo</label>
+        <input type="text" id="vida_util" placeholder="ej: 8 a 10 años de uso diario">
+      </div>
+
+      <div class="field">
+        <label>¿Es compatible con lavavajillas industrial?</label>
+        <div class="radio-group" id="rg-lavavajillas">
+          <label class="radio-opt" onclick="selectRadio('compatible_lavavajillas','Sí',this)">
+            <input type="radio" name="compatible_lavavajillas" value="Sí"> <span>Sí, sin restricciones</span>
+          </label>
+          <label class="radio-opt" onclick="selectRadio('compatible_lavavajillas','Sí, con límites de temperatura',this)">
+            <input type="radio" name="compatible_lavavajillas" value="Sí, con límites de temperatura"> <span>Sí, con límites de temperatura</span>
+          </label>
+          <label class="radio-opt" onclick="selectRadio('compatible_lavavajillas','No',this)">
+            <input type="radio" name="compatible_lavavajillas" value="No"> <span>No es compatible</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="peso_vs_ceramica">Peso comparado con cerámica del mismo tamaño</label>
+        <input type="text" id="peso_vs_ceramica" placeholder="ej: 35% más liviano">
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="prevStep()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+        </svg>
+        Anterior
+      </button>
+      <button class="btn btn-primary" onclick="nextStep()">
+        Siguiente
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════ STEP 3: COMERCIAL ════════════════ -->
+  <div class="step-panel" id="step-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Datos comerciales</div>
+          <div class="card-subtitle">Operaciones, logística y escala</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="minimo_compra">Mínimo de compra</label>
+          <input type="text" id="minimo_compra" placeholder="ej: 100 unidades o $80.000">
+        </div>
+        <div class="field">
+          <label for="cantidad_clientes">Clientes activos aproximados</label>
+          <input type="text" id="cantidad_clientes" placeholder="ej: más de 400 restaurantes">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>¿Hacen envíos a todo el país?</label>
+        <div class="radio-group">
+          <label class="radio-opt" onclick="selectRadio('envios_nacionales','Sí, a todo el país',this)">
+            <input type="radio" name="envios_nacionales" value="Sí, a todo el país"> <span>Sí, a todo el país</span>
+          </label>
+          <label class="radio-opt" onclick="selectRadio('envios_nacionales','Sí, AMBA y principales ciudades',this)">
+            <input type="radio" name="envios_nacionales" value="Sí, AMBA y principales ciudades"> <span>Sí, AMBA y principales ciudades</span>
+          </label>
+          <label class="radio-opt" onclick="selectRadio('envios_nacionales','Solo retiro en showroom CABA',this)">
+            <input type="radio" name="envios_nacionales" value="Solo retiro en showroom CABA"> <span>Solo retiro en showroom CABA</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="logistica">Empresas de logística que usan</label>
+        <input type="text" id="logistica" placeholder="ej: OCA, Andreani, flota propia">
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="prevStep()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+        </svg>
+        Anterior
+      </button>
+      <button class="btn btn-primary" onclick="nextStep()">
+        Siguiente
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════ STEP 4: DIFERENCIACIÓN ════════════════ -->
+  <div class="step-panel" id="step-3">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title">Diferenciación</div>
+          <div class="card-subtitle">Lo que hace única a MB Vajilla</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="certificaciones">Certificaciones y habilitaciones</label>
+        <textarea id="certificaciones"
+          placeholder="ej: IRAM, SENASA, apto contacto con alimentos, certificación de calidad..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="diferencial">¿Cuál es el principal diferencial frente a la competencia? <span class="req">*</span></label>
+        <textarea id="diferencial"
+          placeholder="Contanos qué tiene MB Vajilla que no tiene la competencia..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="notas">Información adicional que quieras agregar</label>
+        <textarea id="notas"
+          placeholder="Cualquier dato técnico, historia, logros o información relevante para el SEO..."></textarea>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="prevStep()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+        </svg>
+        Anterior
+      </button>
+      <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+        Enviar todo
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════ SUCCESS SCREEN ════════════════ -->
+  <div class="success-screen" id="success-screen">
+    <div class="card">
+      <div class="success-icon">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+      </div>
+      <h2>Información guardada</h2>
+      <p style="margin-top:12px">Gracias. Tus respuestas fueron registradas y ya podemos empezar a trabajar en el SEO de MB Vajilla.</p>
+      <button class="btn btn-outline" style="margin-top:28px" onclick="editAnswers()">
+        Editar respuestas
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-badge">
+    <a href="https://mflowsuite.com" target="_blank" rel="noopener" class="powered-by" id="powered-by-link">
+      Powered by
+      <img src="https://reviews.mflowsuite.com/assets/mflowsuite-logo.png"
+           alt="MflowSuite" width="20" height="20"
+           onerror="this.style.display='none'">
+      <span id="mfs-letters">
+        <span>M</span><span>f</span><span>l</span><span>o</span><span>w</span><span>S</span><span>u</span><span>i</span><span>t</span><span>e</span>
+      </span>
+    </a>
+  </div>
+
+</div>
+
+<!-- FAB SAVE -->
+<button class="save-fab" id="save-fab" onclick="saveProgress()" title="Guardar progreso">
+  <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round"
+      d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+  </svg>
+  Guardar progreso
+</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────────────────────────────
+  const WEBHOOK = 'https://fluky-n8n.lembgk.easypanel.host/webhook/mb-vajilla-seo';
+  const LS_KEY  = 'mbv_seo_form';
+  const FIELDS  = [
+    'nombre_contacto','temperatura_maxima','temperatura_lavado','vida_util',
+    'compatible_lavavajillas','peso_vs_ceramica','minimo_compra',
+    'cantidad_clientes','envios_nacionales','logistica',
+    'certificaciones','diferencial','notas'
+  ];
+
+  // ── SESSION ID ───────────────────────────────────────────────────────────
+  function getOrCreateSession() {
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      try { const d = JSON.parse(saved); if (d.session_id) return d.session_id; } catch(e){}
+    }
+    return 'mbv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7);
+  }
+
+  let sessionId = getOrCreateSession();
+  document.getElementById('session-display').textContent =
+    sessionId.length > 18 ? sessionId.slice(0,18) + '…' : sessionId;
+
+  // ── STATE ────────────────────────────────────────────────────────────────
+  let currentStep = 0;
+  const TOTAL_STEPS = 4;
+
+  function collectData() {
+    const data = { session_id: sessionId };
+    FIELDS.forEach(f => {
+      const el = document.getElementById(f);
+      if (el) {
+        data[f] = el.value.trim();
+      } else {
+        const radios = document.querySelectorAll(`input[name="${f}"]:checked`);
+        if (radios.length) data[f] = radios[0].value;
+      }
+    });
+    // radio fields not captured above
+    ['compatible_lavavajillas', 'envios_nacionales'].forEach(f => {
+      const checked = document.querySelector(`input[name="${f}"]:checked`);
+      if (checked) data[f] = checked.value;
+    });
+    return data;
+  }
+
+  function countFilled(data) {
+    const countable = FIELDS.filter(f => f !== 'session_id');
+    return countable.filter(f => data[f] && data[f].length > 0).length;
+  }
+
+  // ── LOCALSTORAGE ─────────────────────────────────────────────────────────
+  function saveToLocal() {
+    const data = collectData();
+    data.step = currentStep;
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+  }
+
+  function loadFromLocal() {
+    try {
+      const saved = localStorage.getItem(LS_KEY);
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      FIELDS.forEach(f => {
+        const el = document.getElementById(f);
+        if (el && data[f]) el.value = data[f];
+      });
+      // Restore radio buttons
+      ['compatible_lavavajillas', 'envios_nacionales'].forEach(f => {
+        if (data[f]) {
+          const radio = document.querySelector(`input[name="${f}"][value="${data[f]}"]`);
+          if (radio) {
+            radio.checked = true;
+            radio.closest('.radio-opt')?.classList.add('selected');
+          }
+        }
+      });
+      if (typeof data.step === 'number' && data.step < TOTAL_STEPS) {
+        goToStep(data.step);
+      }
+    } catch(e) {}
+  }
+
+  // ── RADIO HELPERS ─────────────────────────────────────────────────────────
+  function selectRadio(name, value, labelEl) {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+      r.closest('.radio-opt')?.classList.remove('selected');
+    });
+    const radio = labelEl.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+    labelEl.classList.add('selected');
+    saveToLocal();
+  }
+
+  // ── PROGRESS ─────────────────────────────────────────────────────────────
+  function updateProgress() {
+    const pct = Math.round(((currentStep) / TOTAL_STEPS) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.classList.remove('active', 'done');
+      if (i < currentStep) dot.classList.add('done');
+      else if (i === currentStep) dot.classList.add('active');
+    }
+  }
+
+  // ── NAVIGATION ────────────────────────────────────────────────────────────
+  function goToStep(n) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    currentStep = n;
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep() {
+    if (currentStep < TOTAL_STEPS - 1) {
+      saveToLocal();
+      goToStep(currentStep + 1);
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 0) {
+      saveToLocal();
+      goToStep(currentStep - 1);
+    }
+  }
+
+  // ── TOAST ─────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg, type = 'success', duration = 3000) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type + ' show';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove('show'); }, duration);
+  }
+
+  // ── SAVE PROGRESS ─────────────────────────────────────────────────────────
+  async function saveProgress() {
+    saveToLocal();
+    const data = collectData();
+    const filled = countFilled(data);
+    data.estado = 'En progreso';
+    data.progreso = Math.round((filled / (FIELDS.length - 1)) * 100);
+
+    const fab = document.getElementById('save-fab');
+    fab.disabled = true;
+    showToast('Guardando…', 'saving', 10000);
+
+    try {
+      await fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      showToast('Progreso guardado en la nube', 'success');
+    } catch(e) {
+      showToast('Guardado localmente (sin conexión)', 'error');
+    } finally {
+      fab.disabled = false;
+    }
+  }
+
+  // ── SUBMIT FINAL ──────────────────────────────────────────────────────────
+  async function submitForm() {
+    const nameEl = document.getElementById('nombre_contacto');
+    if (!nameEl.value.trim()) {
+      showToast('Por favor ingresá tu nombre primero', 'error');
+      goToStep(0);
+      setTimeout(() => nameEl.focus(), 400);
+      return;
+    }
+
+    saveToLocal();
+    const data = collectData();
+    const filled = countFilled(data);
+    data.estado = 'Completado';
+    data.progreso = Math.round((filled / (FIELDS.length - 1)) * 100);
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg> Enviando…';
+
+    try {
+      await fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      // Show success
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('save-fab').style.display = 'none';
+      document.getElementById('success-screen').classList.add('show');
+      document.getElementById('progress-bar').style.width = '100%';
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const dot = document.getElementById('dot-' + i);
+        dot.classList.remove('active');
+        dot.classList.add('done');
+      }
+      showToast('Información enviada con éxito', 'success');
+    } catch(e) {
+      showToast('Error al enviar. Tus datos están guardados localmente.', 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg> Enviar todo';
+    }
+  }
+
+  function editAnswers() {
+    document.getElementById('success-screen').classList.remove('show');
+    document.getElementById('save-fab').style.display = '';
+    goToStep(0);
+  }
+
+  // ── AUTO-SAVE ON INPUT ────────────────────────────────────────────────────
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    el.addEventListener('input', saveToLocal);
+    el.addEventListener('change', saveToLocal);
+  });
+
+  // ── MflowSuite FOOTER ANIMATION ───────────────────────────────────────────
+  (function initMfsAnimation() {
+    const letters = document.querySelectorAll('#mfs-letters span');
+    const link = document.getElementById('powered-by-link');
+    if (!letters.length) return;
+
+    const HD = 290, FHD = 680, ID = 650;
+    let played = false;
+
+    function animate() {
+      if (played) return;
+      played = true;
+      letters.forEach((s, i) => {
+        const delay = ID + i * HD;
+        setTimeout(() => {
+          s.style.transition = `opacity 200ms ease ${delay}ms, transform 400ms cubic-bezier(.34,1.56,.64,1) ${delay}ms`;
+          s.style.opacity = '1';
+          s.style.transform = 'translateY(0)';
+        }, 10);
+      });
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { animate(); observer.disconnect(); }
+    }, { threshold: 0.5 });
+
+    observer.observe(link);
+  })();
+
+  // ── SPINNER STYLE ─────────────────────────────────────────────────────────
+  const style = document.createElement('style');
+  style.textContent = `@keyframes spin{to{transform:rotate(360deg)}} .spin{animation:spin .8s linear infinite}`;
+  document.head.appendChild(style);
+
+  // ── INIT ──────────────────────────────────────────────────────────────────
+  loadFromLocal();
+  updateProgress();
+</script>
+</body>
+</html>
