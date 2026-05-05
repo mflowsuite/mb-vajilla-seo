@@ -854,10 +854,20 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function nextStep() {
+  async function nextStep() {
     if (currentStep < TOTAL_STEPS - 1) {
       saveToLocal();
       goToStep(currentStep + 1);
+      // Sync to Airtable silently on each step advance
+      const data = collectData();
+      const filled = countFilled(data);
+      data.estado = 'En progreso';
+      data.progreso = Math.round((filled / (FIELDS.length - 1)) * 100);
+      fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).catch(() => {});
     }
   }
 
