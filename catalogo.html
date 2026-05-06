@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo Mayorista — MB Vajilla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020617;--card:#0F172A;--card2:#1E293B;--green:#22C55E;
+  --text:#F8FAFC;--muted:#94A3B8;--border:#1E293B;--gold:#D4A017;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Fira Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#0a1628 0%,#0F172A 50%,#0a1628 100%);border-bottom:1px solid var(--border);padding:32px 24px 28px;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(34,197,94,.08) 0%,transparent 70%);pointer-events:none}
+.logo-wrap{display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.logo-b{width:72px;height:72px;object-fit:contain;border-radius:12px;animation:bounce 3s ease-in-out infinite;box-shadow:0 8px 32px rgba(34,197,94,.2)}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-12px) scale(1.03)}60%{transform:translateY(-5px) scale(1.01)}}
+@media(prefers-reduced-motion:reduce){.logo-b{animation:none}}
+.header-title{font-family:'Fira Code',monospace;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:700;color:var(--text);letter-spacing:-.5px}
+.header-title span{color:var(--green)}
+.header-sub{color:var(--muted);font-size:.9rem;margin-top:4px;font-weight:300}
+
+/* STATS BAR */
+.stats{display:flex;justify-content:center;gap:0;flex-wrap:wrap;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(15,23,42,.8);backdrop-filter:blur(8px)}
+.stat{padding:14px 28px;text-align:center;border-right:1px solid var(--border);flex:1;min-width:140px}
+.stat:last-child{border-right:none}
+.stat-num{font-family:'Fira Code',monospace;font-size:1.3rem;font-weight:700;color:var(--green);display:block}
+.stat-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+
+/* FILTERS */
+.filters-wrap{padding:24px 24px 8px;max-width:1400px;margin:0 auto}
+.search-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.search-input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 16px 10px 42px;font-size:.9rem;font-family:'Fira Sans',sans-serif;outline:none;transition:border-color 200ms,box-shadow 200ms;position:relative}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;width:18px;height:18px}
+.search-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.12)}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 16px;border-radius:20px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 150ms ease;font-family:'Fira Sans',sans-serif}
+.chip:hover{border-color:var(--green);color:var(--green)}
+.chip.active{background:rgba(34,197,94,.12);border-color:var(--green);color:var(--green)}
+.results-count{color:var(--muted);font-size:.8rem;padding:0 24px 16px;max-width:1400px;margin:0 auto}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:0 24px 48px;max-width:1400px;margin:0 auto}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:14px;padding:0 16px 40px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+
+/* PRODUCT CARD */
+.prod-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform 220ms ease,box-shadow 220ms ease,border-color 220ms ease;display:flex;flex-direction:column}
+.prod-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.4);border-color:rgba(34,197,94,.3)}
+.prod-card.hidden{display:none}
+
+.img-wrap{position:relative;aspect-ratio:1/1;overflow:hidden;background:#0a1020}
+.img-main,.img-hover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 350ms ease}
+.img-hover{opacity:0}
+.prod-card:hover .img-main{opacity:0}
+.prod-card:hover .img-hover{opacity:1}
+.img-badge{position:absolute;top:10px;left:10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.35);color:var(--green);font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:20px;font-family:'Fira Code',monospace;text-transform:uppercase;letter-spacing:.06em;backdrop-filter:blur(4px)}
+.overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(2,6,23,.9) 0%,transparent 50%);opacity:0;transition:opacity 250ms ease;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px}
+.prod-card:hover .overlay{opacity:1}
+.overlay-btn{background:var(--green);color:#020617;font-weight:700;font-size:.8rem;padding:9px 22px;border-radius:8px;border:none;cursor:pointer;font-family:'Fira Sans',sans-serif;letter-spacing:.02em}
+
+.prod-info{padding:16px;flex:1;display:flex;flex-direction:column;gap:10px}
+.prod-name{font-family:'Fira Code',monospace;font-size:.85rem;font-weight:600;color:var(--text);line-height:1.35}
+.prod-variants{display:flex;flex-wrap:wrap;gap:5px}
+.variant-tag{background:var(--card2);border:1px solid rgba(255,255,255,.07);color:var(--muted);font-size:.68rem;padding:3px 9px;border-radius:6px;font-weight:500}
+.no-variant{color:var(--muted);font-size:.72rem;font-style:italic}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.92);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 250ms ease}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;max-width:900px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;animation:modal-in 280ms cubic-bezier(.34,1.56,.64,1) both}
+@media(max-width:640px){.modal{grid-template-columns:1fr}}
+@keyframes modal-in{from{transform:scale(.92) translateY(20px)}to{transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 150ms;z-index:10}
+.modal-close:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:#f87171}
+
+/* MODAL GALLERY */
+.modal-gallery{position:relative;aspect-ratio:1/1;background:#0a1020;border-radius:18px 0 0 18px;overflow:hidden}
+@media(max-width:640px){.modal-gallery{border-radius:18px 18px 0 0;aspect-ratio:4/3}}
+.modal-img{width:100%;height:100%;object-fit:cover;display:none}
+.modal-img.active{display:block}
+.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(15,23,42,.85);border:1px solid var(--border);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 150ms;z-index:5}
+.gallery-arrow:hover{background:var(--green);color:#020617;border-color:var(--green)}
+.arrow-prev{left:10px}
+.arrow-next{right:10px}
+.gallery-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all 200ms}
+.dot.active{background:var(--green);transform:scale(1.25)}
+.gallery-counter{position:absolute;top:12px;left:12px;background:rgba(2,6,23,.7);border-radius:6px;padding:3px 10px;font-size:.72rem;color:var(--muted);font-family:'Fira Code',monospace}
+
+/* MODAL CONTENT */
+.modal-content{padding:32px 28px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+@media(max-width:640px){.modal-content{padding:22px 20px}}
+.modal-name{font-family:'Fira Code',monospace;font-size:1.15rem;font-weight:700;line-height:1.3;color:var(--text)}
+.modal-badge-row{display:flex;flex-wrap:wrap;gap:8px}
+.modal-badge{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--green);font-size:.7rem;font-weight:600;padding:4px 12px;border-radius:20px;font-family:'Fira Code',monospace}
+.modal-desc{color:var(--muted);font-size:.88rem;line-height:1.7}
+.modal-variants h4{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;font-family:'Fira Code',monospace}
+.modal-variants-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mvariant{background:var(--card2);border:1px solid rgba(255,255,255,.08);color:var(--text);font-size:.78rem;padding:5px 13px;border-radius:8px;cursor:pointer;transition:all 150ms;font-weight:500}
+.mvariant:hover,.mvariant.sel{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35);color:var(--green)}
+.modal-min{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.modal-min svg{color:var(--green);flex-shrink:0;width:20px;height:20px}
+.modal-min-text{font-size:.82rem;color:var(--muted);line-height:1.4}
+.modal-min-text strong{color:var(--text);font-weight:600}
+.modal-cta{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;background:#25D366;color:#fff;font-weight:700;font-size:.9rem;padding:13px 20px;border-radius:10px;border:none;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all 200ms;text-decoration:none}
+.btn-wa:hover{background:#1fbd5a;transform:translateY(-1px)}
+.btn-wa svg{width:20px;height:20px;flex-shrink:0}
+.btn-consult{display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--muted);border:1px solid var(--border);font-size:.82rem;padding:10px 20px;border-radius:10px;cursor:pointer;font-family:'Fira Sans',sans-serif;transition:all 200ms;text-decoration:none}
+.btn-consult:hover{border-color:var(--green);color:var(--green)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:64px 24px;display:none}
+.empty svg{width:56px;height:56px;color:var(--border);margin:0 auto 16px}
+.empty p{color:var(--muted);font-size:.9rem}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:28px 24px;text-align:center}
+.footer-info{color:var(--muted);font-size:.8rem;margin-bottom:4px}
+.footer-info a{color:var(--green);text-decoration:none}
+
+/* Powered by MflowSuite */
+#hl-pw-scene{position:relative;display:inline-block;margin-top:.75rem}
+#hl-pw-row{display:inline-flex;align-items:center;font-family:'Fira Sans',sans-serif;font-size:11px;font-weight:600;white-space:nowrap;color:rgba(255,255,255,.55)}
+.hl-pw-by{color:rgba(255,255,255,.3)}
+#hl-pw-slot{display:inline-block;width:28px;height:28px;margin:0 5px;vertical-align:middle;flex-shrink:0}
+#hl-pw-logo{position:absolute;top:0;left:0;width:28px;height:28px;border-radius:50%;object-fit:cover;pointer-events:none}
+#hl-pw-chars .pw-ch{display:inline-block}
+#hl-pw-logo.pw-glow{filter:drop-shadow(0 0 6px rgba(59,130,246,.9))}
+.hl-pw-wrap{text-align:center;padding:12px 0 4px}
+
+/* FADE IN */
+.fi{opacity:0;transform:translateY(20px);transition:opacity 450ms ease,transform 450ms ease}
+.fi.vis{opacity:1;transform:translateY(0)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#334155}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-wrap">
+    <img class="logo-b" src="https://mbvajilla.com.ar/wp-content/uploads/LOGO-MBVAJILLA.jpg" alt="MB Vajilla" onerror="this.style.display='none'">
+    <div>
+      <h1 class="header-title">MB <span>Vajilla</span></h1>
+      <p class="header-sub">Catálogo Mayorista — Aleación Térmica Gastronómica</p>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="stat-num">35+</span><span class="stat-lbl">Años en el mercado</span></div>
+  <div class="stat"><span class="stat-num">8.400+</span><span class="stat-lbl">Clientes activos</span></div>
+  <div class="stat"><span class="stat-num">600+</span><span class="stat-lbl">Productos en stock</span></div>
+  <div class="stat"><span class="stat-num">12 u.</span><span class="stat-lbl">Mínimo de compra</span></div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-wrap">
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" type="text" id="searchInput" placeholder="Buscar producto..." oninput="filterProducts()">
+    </div>
+  </div>
+  <div class="filter-chips">
+    <button class="chip active" onclick="setFilter('todos',this)">Todos</button>
+    <button class="chip" onclick="setFilter('plato',this)">Platos</button>
+    <button class="chip" onclick="setFilter('bowl',this)">Bowls</button>
+    <button class="chip" onclick="setFilter('bandeja',this)">Bandejas</button>
+    <button class="chip" onclick="setFilter('tabla',this)">Tablas</button>
+    <button class="chip" onclick="setFilter('parrilla',this)">Parrillas</button>
+    <button class="chip" onclick="setFilter('laja',this)">Lajas</button>
+    <button class="chip" onclick="setFilter('grabado',this)">Grabado</button>
+  </div>
+</div>
+<div class="results-count" id="resultsCount"></div>
+
+<!-- PRODUCT GRID -->
+<div class="grid" id="productGrid"></div>
+<div class="empty" id="emptyState">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+  <p>No se encontraron productos con esa búsqueda.</p>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-gallery" id="modalGallery">
+      <div class="gallery-counter" id="galleryCounter">1 / 1</div>
+      <button class="gallery-arrow arrow-prev" id="arrowPrev" onclick="changeImg(-1)" aria-label="Anterior">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button class="gallery-arrow arrow-next" id="arrowNext" onclick="changeImg(1)" aria-label="Siguiente">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div class="gallery-dots" id="galleryDots"></div>
+    </div>
+    <div class="modal-content">
+      <h2 class="modal-name" id="modalName"></h2>
+      <div class="modal-badge-row">
+        <span class="modal-badge">Aleación Térmica</span>
+        <span class="modal-badge">Irrompible</span>
+        <span class="modal-badge">Soporta 500°C</span>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-variants" id="modalVariantsWrap">
+        <h4>Medidas disponibles</h4>
+        <div class="modal-variants-chips" id="modalVariants"></div>
+      </div>
+      <div class="modal-min">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+        <div class="modal-min-text"><strong>Mínimo: 12 unidades</strong> por producto · Envíos a todo el país · Stock permanente en CABA</div>
+      </div>
+      <div class="modal-cta">
+        <a class="btn-wa" id="modalWA" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.526 5.845L.058 23.5l5.796-1.52A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.813 9.813 0 01-5.003-1.369l-.359-.214-3.718.976.993-3.63-.235-.374A9.818 9.818 0 012.182 12c0-5.422 4.396-9.818 9.818-9.818 5.422 0 9.818 4.396 9.818 9.818 0 5.422-4.396 9.818-9.818 9.818z"/></svg>
+          Consultar por WhatsApp
+        </a>
+        <a class="btn-consult" href="mailto:ventas@mbvajilla.com.ar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          ventas@mbvajilla.com.ar
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-info">
+    <strong style="color:var(--text)">MB Vajilla</strong> — Fábrica y Mayorista · Showroom CABA ·
+    <a href="tel:+541148558060">4855-8060</a> ·
+    <a href="tel:+541140710001">11-4071-0001</a>
+  </p>
+  <p class="footer-info" style="margin-top:4px">Lun–Vie 9 a 17 hs · Envíos a todo el país</p>
+  <div class="hl-pw-wrap">
+    <a href="https://mflowsuite.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">
+      <div id="hl-pw-scene">
+        <div id="hl-pw-row" style="opacity:0;">
+          <span class="hl-pw-by">Powered by&nbsp;</span>
+          <span id="hl-pw-slot"></span>
+          <span id="hl-pw-chars"></span>
+        </div>
+        <img id="hl-pw-logo" src="https://reviews.mflowsuite.com/assets/mflowsuite-logo.png" alt="MflowSuite">
+      </div>
+    </a>
+  </div>
+</footer>
+
+<script>
+const PRODUCTS = [{"nombre":"Bandeja de Aleación Térmica","descripcion":"La Bandeja de Aleación Térmica es la herramienta ideal para el uso gastronómico profesional. Su material especial permite mantener la temperatura de los alimentos por más tiempo, asegurando una presentación impecable. Liviana, versátil y apilable, facilita el almacenamiento y la manipulación en cocinas de alto volumen.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-244-1227e75d900c9dde9e17760661176510-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420882-84aa97728ae9dddb1317763650367186-1024-1024.jpg"],"variantes":[{"sku":"A519","medida":"11 x 15 cm"},{"sku":"A519","medida":"12 x 18 cm"}]},{"nombre":"Plato de Aleación Térmica","descripcion":"El Plato de Aleación Térmica es la elección perfecta para el uso gastronómico profesional. Fabricado con un material noble que destaca por su resistencia y durabilidad, este plato es libre de roturas y apilable, facilitando su almacenamiento. Su terminación porcelánica mantiene la estética sin los riesgos de la cerámica.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000419945-8b35d57df07dac554517762789372861-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/pl-vero-050bb5577f2f1b246d17763590934657-1024-1024.jpg"],"variantes":[{"sku":"1087","medida":"24 cm"},{"sku":"1087","medida":"28 cm"}]},{"nombre":"Plato Hondo de Aleación Térmica","descripcion":"El Plato Hondo es la elección ideal para el uso gastronómico profesional. Fabricado con materiales de alta calidad, ofrece resistencia y durabilidad excepcionales. Su diseño apilable facilita el almacenamiento y su terminación especial mantiene la temperatura de los alimentos por más tiempo.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000419949-b8ace8819fd563fb5717762795191919-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/plato-hondo-grande-7f7b676cadbd8d552a17763561852349-1024-1024.jpg"],"variantes":[{"sku":"1002","medida":"29 cm"}]},{"nombre":"Plato de Aleación Térmica 28cm","descripcion":"El Plato de Aleación Térmica de 28 cm es la opción ideal para el sector gastronómico profesional que busca calidad y funcionalidad. Fabricado con una aleación especial, destaca por su alta resistencia y durabilidad, siendo libre de roturas. Compatible con lavavajillas industrial hasta 120°C.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000419948-8f59b2380e3ea896d217762793215389-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000419923-98a411982bdcf7ee1517762793349567-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000425509-5259150ae36ba5d34117771195955200-1024-1024.jpg"],"variantes":[{"sku":"1079","medida":"28 cm"}]},{"nombre":"Bowls de Aleación Térmica","descripcion":"Los Bowls de Aleación Térmica son la solución ideal para el sector gastronómico profesional. Livianos, resistentes y libres de roturas, garantizan durabilidad y seguridad en cada uso. Su diseño apilable optimiza el almacenamiento y mantiene la temperatura de los alimentos por más tiempo.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000419952-1c23be9b46f069920a17762804034005-1024-1024.png"],"variantes":[{"sku":"1036","medida":"13 x 6 cm"},{"sku":"1036","medida":"15,5 x 8 cm"}]},{"nombre":"Plato Senior Rectangular","descripcion":"Los Platos Senior Rectangulares en aleación térmica son la solución perfecta para cocinas exigentes. Disponibles en varias medidas, ofrecen versatilidad y múltiples usos. Su diseño resistente y funcional los convierte en un recurso indispensable para restaurantes y hoteles de alto nivel.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-51-7f48144c586cf50fa717763549850787-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/2-8c34f74309c661871f17763550017404-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000425517-a07d01dce1953acc0b17771198017211-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000425523-5344963dd2aa666a1517771200838960-1024-1024.jpg"],"variantes":[{"sku":null,"medida":"15 x 36 cm"},{"sku":null,"medida":"16,5 x 37 cm"},{"sku":null,"medida":"17 x 48 cm"}]},{"nombre":"Copón de Aleación Térmica","descripcion":"El Copón de Aleación Térmica es la solución perfecta para servir postres manteniendo su temperatura ideal por más tiempo. Combina resistencia y durabilidad, garantizando un uso prolongado y seguro en ambientes gastronómicos exigentes. Ideal para helados, mousses y postres fríos.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/copon-hel-af3a190e2fa56fc25b17763554858844-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/agosto-3_-story-86797b3412798c389617763554943262-1024-1024.jpg"],"variantes":[]},{"nombre":"Platos Ovalados de Aleación Térmica","descripcion":"Los Platos Ovalados de Aleación Térmica combinan la ligereza comparable a la porcelana con alta resistencia térmica. Disponibles en varias medidas, son ideales para presentaciones de carnes, pescados y platos principales. Apilables y compatibles con lavavajillas industrial.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-46-90bc0aeeb3dd150d5917763564736848-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/pl-20049d3901e571ba1317763564852421-1024-1024.jpg"],"variantes":[{"sku":"4832","medida":"18,5 x 21 cm"},{"sku":"4832","medida":"23 x 26 cm"},{"sku":"4832","medida":"25 x 30 cm"}]},{"nombre":"Tabla de Aleación Térmica","descripcion":"La Tabla de Aleación Térmica con mango reversible es una herramienta práctica, liviana y versátil. Su diseño compacto incluye un dip de 6,5 cm, perfecto para acompañar salsas. Fabricada con materiales de alta resistencia térmica, ideal para presentaciones de quesos, fiambres y tabla de picadas.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-26-2b7f8de4166eb67e1317763615621711-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420860-0660b887754fe5f19f17763617450061-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420879-60b6fc8eec2fb04a9417763643076150-1024-1024.jpg"],"variantes":[{"sku":"A8000B","medida":"18 x 18 cm"}]},{"nombre":"Cazuela con Asas de Aleación Térmica","descripcion":"La Cazuela con Asas es la elección perfecta para una presentación sofisticada y funcional. Ideal para servir risottos, pastas y preparaciones que requieren mantener la temperatura. Su diseño versátil y liviano permite usarla tanto en cocina como en mesa directamente.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-1334-2c7b5761f805a59a2017763618756697-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420863-d0e1d155cdc800d54317763623012119-1024-1024.jpg"],"variantes":[]},{"nombre":"Parrilla de Aleación Térmica","descripcion":"La Parrilla de Aleación Térmica es la opción ideal para presentar carnes blancas y rojas con distinción. Su material de alta resistencia térmica asegura una cocción uniforme y mantiene la temperatura óptima durante el servicio. Ligera y duradera, soporta hasta 500°C.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/2-c3384192344726f70417763630490433-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420871-5450217a07b71ce8e817763639794942-1024-1024.jpg"],"variantes":[{"sku":"M4756","medida":"22,5 x 41 cm"},{"sku":"M4756","medida":"22,5 x 54,5 cm"}]},{"nombre":"Fuentita sin Asas de Aleación Térmica","descripcion":"La Fuentita sin Asas es la solución ideal para presentar guarniciones, porciones pequeñas o postres con la máxima distinción. Su diseño liviano y versátil la convierte en un recurso imprescindible para una gastronomía de alto nivel. Compatible con lavavajillas industrial.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-7-1-6d0dabbfb390de1f9b17763645206739-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420885-b2af4f6abfdafd370117763647634550-1024-1024.jpg"],"variantes":[]},{"nombre":"Lajas de Aleación Térmica","descripcion":"Las Lajas son la opción perfecta para presentaciones que requieren distinción y delicadeza, ideales para sushi, degustaciones y eventos gastronómicos exigentes. Sin roturas y livianas, ofrecen funcionalidad y versatilidad superior. Disponibles en 4 medidas diferentes.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/57b-80980a93b40443106717763652326989-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420888-5a67659e53cc45e83817763655497518-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000423409-0029ab198302de7fb817767113790816-1024-1024.jpg"],"variantes":[{"sku":"10066","medida":"15 x 28 cm"},{"sku":"10066","medida":"20 x 30 cm"},{"sku":"10066","medida":"24 x 38 cm"},{"sku":"10066","medida":"24 x 55 cm"}]},{"nombre":"Plato C de Aleación Térmica","descripcion":"El Plato C destaca por su diseño con detalle único que marca la diferencia en cada presentación. Liviano y apilable, ideal para optimizar el espacio y facilitar la manipulación. Su versatilidad lo convierte en elección preferida para restaurantes que buscan diferenciarse.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/194-80086b158b9bf514e717764516881073-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000422135-4da6bfa625f9ee7adb17764520265789-1024-1024.jpg"],"variantes":[{"sku":"1046","medida":"26 cm"}]},{"nombre":"Barca de Aleación Térmica","descripcion":"La Barca de Aleación Térmica es el complemento ideal para la presentación de sushi y tapas, combinando funcionalidad y estilo. Su diseño liviano y resistente permite mantener la temperatura adecuada, realzando la experiencia gastronómica. Perfecta para eventos y restaurantes.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/productos-18-ebc65dbc5a715e955317764521816497-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000422145-457216fb9326e00e2817764524430952-1024-1024.jpg"],"variantes":[{"sku":"4810","medida":"12 x 26 cm"},{"sku":"4810","medida":"15 x 29 cm"}]},{"nombre":"Bowl de Aleación Térmica","descripcion":"El Bowl con diseño de 3 puntas es ideal para ensaladas, postres y porciones, combinando funcionalidad y estilo. Su estructura apilable facilita el almacenamiento, mientras que su material liviano similar a la porcelana ofrece comodidad sin sacrificar resistencia.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/24b-551390c63915ed6d7b17764527526736-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000414457-d60a8f378a94619df317764530998202-1024-1024.jpg"],"variantes":[{"sku":"4841","medida":"18 cm"}]},{"nombre":"Bowl Plata con Asas","descripcion":"El Bowl Plata con asas es la opción perfecta para quienes buscan versatilidad y resistencia. Su diseño permite soportar altas temperaturas, ideal para servir alimentos calientes y fríos. Las asas facilitan el manejo y transporte seguro. Combina estética y funcionalidad.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000422333-09f51fbca94885d47b17765106968271-1024-1024.jpg","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000422337-0ed664933689b269dc17765107383199-1024-1024.jpg"],"variantes":[]},{"nombre":"Grabado de Logo en Productos","descripcion":"Personalizá tu vajilla con el logo de tu restaurante o empresa. El grabado es permanente e inalterable en el tiempo — no se desgasta como la impresión o calcomanías. Opción ideal para merchandising corporativo, regalos empresariales y diferenciación de marca.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420981-5f594c11dfadaafb6717765117073849-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000420944-a57dc582cb6fc8b79617766761019853-1024-1024.png"],"variantes":[]},{"nombre":"Bowl Luna de Aleación Térmica","descripcion":"El Bowl Luna es una pieza práctica y funcional, diseñada para todo tipo de comidas. Su estructura apilable facilita el almacenamiento, mientras que su material liviano similar a la porcelana ofrece comodidad sin sacrificar resistencia. Ideal para uso gastronómico intensivo.","imagenes":["https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000423283-5bc51855d5694af5e417766932215903-1024-1024.png","https://dcdn-us.mitiendanube.com/stores/001/214/250/products/1000422332-9b56d64587ada6679d17766932276583-1024-1024.jpg"],"variantes":[]}];
+
+// FILTER KEYWORDS MAP
+const FILTER_MAP = {
+  todos: null,
+  plato: ['plato'],
+  bowl: ['bowl','copón'],
+  bandeja: ['bandeja','fuentita','barca'],
+  tabla: ['tabla','cazuela'],
+  parrilla: ['parrilla'],
+  laja: ['laja'],
+  grabado: ['grabado']
+};
+
+let currentFilter = 'todos';
+let currentImg = 0;
+let currentProduct = null;
+
+// BUILD GRID
+function buildGrid(products) {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  products.forEach((p, i) => {
+    const img1 = p.imagenes[0] || '';
+    const img2 = p.imagenes[1] || img1;
+    const variants = p.variantes.map(v => `<span class="variant-tag">${v.medida}</span>`).join('');
+    const noVar = !p.variantes.length ? '<span class="no-variant">Consultar medidas</span>' : '';
+    const card = document.createElement('div');
+    card.className = 'prod-card fi';
+    card.dataset.idx = i;
+    card.innerHTML = `
+      <div class="img-wrap">
+        <img class="img-main" src="${img1}" alt="${p.nombre}" loading="lazy">
+        <img class="img-hover" src="${img2}" alt="${p.nombre}" loading="lazy">
+        <span class="img-badge">Aleación Térmica</span>
+        <div class="overlay"><button class="overlay-btn">Ver detalles</button></div>
+      </div>
+      <div class="prod-info">
+        <div class="prod-name">${p.nombre}</div>
+        <div class="prod-variants">${variants}${noVar}</div>
+      </div>`;
+    card.addEventListener('click', () => openModal(i));
+    grid.appendChild(card);
+  });
+  // Fade-in observer
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);} });
+  }, {threshold:0.07});
+  grid.querySelectorAll('.fi').forEach(el => obs.observe(el));
+}
+
+// FILTER
+function setFilter(key, btn) {
+  currentFilter = key;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  filterProducts();
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const keywords = FILTER_MAP[currentFilter];
+  let visible = 0;
+  document.querySelectorAll('.prod-card').forEach((card, i) => {
+    const p = PRODUCTS[parseInt(card.dataset.idx)];
+    const name = p.nombre.toLowerCase();
+    const matchSearch = !q || name.includes(q);
+    const matchFilter = !keywords || keywords.some(k => name.includes(k));
+    const show = matchSearch && matchFilter;
+    card.classList.toggle('hidden', !show);
+    if(show) visible++;
+  });
+  const countEl = document.getElementById('resultsCount');
+  countEl.textContent = visible === PRODUCTS.length ? `${visible} productos` : `${visible} de ${PRODUCTS.length} productos`;
+  document.getElementById('emptyState').style.display = visible === 0 ? 'block' : 'none';
+}
+
+// MODAL
+function openModal(idx) {
+  currentProduct = idx;
+  currentImg = 0;
+  const p = PRODUCTS[idx];
+  document.getElementById('modalName').textContent = p.nombre;
+  document.getElementById('modalDesc').textContent = p.descripcion || 'Producto de aleación térmica gastronómica. Irrompible, liviano, compatible con lavavajillas industrial hasta 120°C. Vida útil de 20 años en uso intensivo.';
+
+  // Gallery
+  const gallery = document.getElementById('modalGallery');
+  gallery.querySelectorAll('.modal-img').forEach(el => el.remove());
+  p.imagenes.forEach((src, i) => {
+    const img = document.createElement('img');
+    img.className = 'modal-img' + (i===0?' active':'');
+    img.src = src; img.alt = p.nombre;
+    gallery.insertBefore(img, gallery.querySelector('.gallery-arrow.arrow-prev'));
+  });
+
+  // Arrows
+  const showArrows = p.imagenes.length > 1;
+  document.getElementById('arrowPrev').style.display = showArrows ? 'flex' : 'none';
+  document.getElementById('arrowNext').style.display = showArrows ? 'flex' : 'none';
+
+  // Dots
+  const dotsEl = document.getElementById('galleryDots');
+  dotsEl.innerHTML = '';
+  if(showArrows) p.imagenes.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i===0?' active':'');
+    d.setAttribute('aria-label', `Imagen ${i+1}`);
+    d.onclick = () => goToImg(i);
+    dotsEl.appendChild(d);
+  });
+  updateCounter(p.imagenes.length);
+
+  // Variants
+  const vWrap = document.getElementById('modalVariantsWrap');
+  const vChips = document.getElementById('modalVariants');
+  if(p.variantes.length) {
+    vWrap.style.display = 'block';
+    vChips.innerHTML = p.variantes.map((v,i) => `<button class="mvariant${i===0?' sel':''}" onclick="selectVariant(this)">${v.medida}</button>`).join('');
+  } else {
+    vWrap.style.display = 'none';
+  }
+
+  // WhatsApp
+  const msg = encodeURIComponent(`Hola! Quiero consultar por el producto *${p.nombre}* del catálogo mayorista.`);
+  document.getElementById('modalWA').href = `https://wa.me/541140710001?text=${msg}`;
+
+  document.getElementById('modalBg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if(e && e.target !== document.getElementById('modalBg') && e.type==='click') {
+    if(!e.target.classList.contains('modal-close') && !e.target.closest('.modal-close')) return;
+  }
+  if(e && e.target === document.getElementById('modal')) return;
+  document.getElementById('modalBg').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalBg').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+function changeImg(dir) {
+  const p = PRODUCTS[currentProduct];
+  currentImg = (currentImg + dir + p.imagenes.length) % p.imagenes.length;
+  goToImg(currentImg);
+}
+
+function goToImg(idx) {
+  currentImg = idx;
+  const gallery = document.getElementById('modalGallery');
+  gallery.querySelectorAll('.modal-img').forEach((img, i) => img.classList.toggle('active', i===idx));
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i===idx));
+  const p = PRODUCTS[currentProduct];
+  updateCounter(p.imagenes.length);
+}
+
+function updateCounter(total) {
+  document.getElementById('galleryCounter').textContent = `${currentImg+1} / ${total}`;
+}
+
+function selectVariant(el) {
+  document.querySelectorAll('.mvariant').forEach(v => v.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// INIT
+buildGrid(PRODUCTS.map((_,i) => PRODUCTS[i]));
+PRODUCTS.forEach((_,i) => {});
+// Add data-idx to cards (already done in buildGrid)
+filterProducts();
+
+// Powered by MflowSuite animation
+setTimeout(function(){
+  var BRAND='MflowSuite',LS=28,HD=290,FHD=680,SQD=480,LSQ=500,ID=650,THR=0.2;
+  var scene=document.getElementById('hl-pw-scene'),row=document.getElementById('hl-pw-row'),
+      charsEl=document.getElementById('hl-pw-chars'),slotEl=document.getElementById('hl-pw-slot'),
+      logo=document.getElementById('hl-pw-logo');
+  if(!scene||!row||!charsEl||!slotEl||!logo)return;
+  var spans=[];
+  for(var i=0;i<BRAND.length;i++){var s=document.createElement('span');s.className='pw-ch';s.textContent=BRAND[i];s.style.color='rgba(255,255,255,.55)';s.style.fontWeight='600';charsEl.appendChild(s);spans.push(s);}
+  var lerp=function(a,b,t){return a+(b-a)*t;};
+  var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+  var arc=function(t,h){return 4*h*t*(1-t);};
+  function spring(t){if(t<.15){var r=t/.15;return[lerp(1,1.35,r),lerp(1,.55,r)];}if(t<.40){var r=(t-.15)/.25;return[lerp(1.35,.88,r),lerp(.55,1.22,r)];}if(t<.70){var r=(t-.40)/.30;return[lerp(.88,1.04,r),lerp(1.22,.96,r)];}var r=(t-.70)/.30;return[lerp(1.04,1,r),lerp(.96,1,r)];}
+  function air(t){if(t<.45)return[lerp(1,.84,t/.45),lerp(1,1.2,t/.45)];if(t<.82)return[.84,1.2];var r=(t-.82)/.18;return[lerp(.84,1.28,r),lerp(1.2,.68,r)];}
+  function ctr(el){var er=el.getBoundingClientRect(),sr=scene.getBoundingClientRect();return{x:er.left-sr.left+er.width/2,y:er.top-sr.top+er.height/2};}
+  function mv(cx,cy,sx,sy,rot,a){logo.style.transform='translate('+(cx-LS/2)+'px,'+(cy-LS/2)+'px) rotate('+rot+'rad) scale('+sx+','+sy+')';logo.style.opacity=a;}
+  var phase='intro',t0=null,idx=0,hop=null,done=false;
+  var lpos=[],spos=null;
+  var lsq=spans.map(function(){return{at:-1};});
+  var lsqAt=-1,lsX=1,lsY=1;
+  function uLS(now){for(var i=0;i<spans.length;i++){if(lsq[i].at<0)continue;var t=clamp((now-lsq[i].at)/SQD,0,1),res=spring(t);spans[i].style.transform='scaleX('+res[0]+') scaleY('+res[1]+')';spans[i].style.color=t<.28?'#6fa8ff':'rgba(255,255,255,.55)';if(t>=1){lsq[i].at=-1;spans[i].style.transform='';spans[i].style.color='';}}}
+  function uLogo(now){if(lsqAt<0)return;var t=clamp((now-lsqAt)/LSQ,0,1),res=spring(t);lsX=res[0];lsY=res[1];if(t>=1){lsqAt=-1;lsX=lsY=1;}}
+  function tLogo(now){lsqAt=now;lsX=1.3;lsY=0.62;}
+  function sh(from,to,h,dur,now){hop={from:{x:from.x,y:from.y},to:{x:to.x,y:to.y},h:h,dur:dur,t0:now};}
+  function frame(now){
+    if(!t0)t0=now;uLS(now);uLogo(now);
+    if(phase==='intro'){var t=clamp((now-t0)/ID,0,1);row.style.opacity=t;mv(-200,0,1,1,0,0);if(t>=1){lpos=spans.map(ctr);spos=ctr(slotEl);var li=spans.length-1;phase='hop';idx=li;t0=now;sh({x:lpos[li].x+55,y:spos.y},{x:lpos[li].x,y:spos.y},40,HD,now);}}
+    else if(phase==='hop'){if(hop){var ht=clamp((now-hop.t0)/hop.dur,0,1);var lx=lerp(hop.from.x,hop.to.x,ht);var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.22;var sh2=lsqAt>=0?[lsX,lsY]:air(ht);mv(lx,ly,sh2[0],sh2[1],rot,1);if(ht>=1){lsq[idx].at=now;tLogo(now);var fx=hop.to.x,fy=hop.to.y;idx--;if(idx>=0){sh({x:fx,y:fy},{x:lpos[idx].x,y:spos.y},40,HD,now);}else{phase='final';t0=now;sh({x:fx,y:fy},{x:spos.x,y:spos.y},70,FHD,now);}}}}
+    else if(phase==='final'){if(hop){var ht=clamp((now-hop.t0)/hop.dur,0,1);var lx=lerp(hop.from.x,hop.to.x,ht);var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.18;var sh2=lsqAt>=0?[lsX,lsY]:air(ht);mv(lx,ly,sh2[0],sh2[1],rot,1);if(ht>=1){phase='done';tLogo(now);mv(spos.x,spos.y,lsX,lsY,0,1);logo.classList.add('pw-glow');}}}
+    else if(phase==='done'){mv(spos.x,spos.y,lsX,lsY,0,1);if(!done){done=true;return;}return;}
+    requestAnimationFrame(frame);
+  }
+  var started=false;
+  function start(){if(started)return;started=true;row.style.opacity='0';mv(-200,0,1,1,0,0);requestAnimationFrame(frame);}
+  function init(){var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){start();obs.disconnect();}});},{threshold:THR});obs.observe(scene);}
+  if(logo.complete){init();}else{logo.onload=init;logo.onerror=init;setTimeout(init,400);}
+},100);
+</script>
+</body>
+</html>
